@@ -1,0 +1,40 @@
+{
+  "name": "CLiops Generic Ingest Blueprint",
+  "version": 1,
+  "scenario": {
+    "name": "CLiops - {{Platform}} Ingest",
+    "flow": [
+      {
+        "module": "platform_specific",
+        "name": "Get {{Platform}} Data",
+        "description": "Replace with platform-specific module (Google Ads, Meta, GA4, GSC)"
+      },
+      {
+        "module": "iterator",
+        "name": "Iterate Accounts",
+        "description": "If pulling multiple accounts"
+      },
+      {
+        "module": "tools.setVariable",
+        "name": "Build Payload",
+        "description": "Map platform fields to CLiops JSON body"
+      },
+      {
+        "module": "http.makeRequest",
+        "name": "POST to CLiops",
+        "url": "{{ingestUrl}}",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer {{ingestToken}}",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "account_ref": "{{accountId}}",
+          "rows": [
+            "{{mappedRows}}"
+          ]
+        }
+      }
+    ]
+  }
+}
