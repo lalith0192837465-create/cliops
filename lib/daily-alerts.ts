@@ -54,7 +54,7 @@ export async function runDailyAgencyAlerts(now=new Date()):Promise<{agencies:num
       const platform=text(s.platform),latest=current.filter((r)=>r.platform===platform&&r.date).map((r)=>r.date!).sort().at(-1)??null,lastSync=text(s.last_sync_at)||null;
       return {platform,connected:["connected","active","ok"].includes(text(s.status)),rowsInPeriod:current.filter((r)=>r.platform===platform).length,hoursSinceSuccessfulSync:lastSync?Math.max(0,(now.getTime()-Date.parse(lastSync))/3600000):null,latestMetricDate:latest,lastSyncAt:lastSync};
     });
-    const scorecard:Scorecard=computeScorecard({client:{id:clientId,headlineKpi:text(client.headline_kpi)||null,industry:text(client.industry)||null,currency:text(client.currency)||null,kpiTargets:record(client.kpi_targets) as Record<string,number>|null,tone:text(client.tone)||null},period:bounds.period,priorPeriod:bounds.prior,rows:current,priorRows:prior,campaigns,priorCampaigns,sources});
+    const scorecard:Scorecard=computeScorecard({client:{id:clientId,headlineKpi:text(client.headline_kpi)||null,industry:text(client.industry)||null,currency:text(client.currency)||null,kpiTargets:(record(client.kpi_targets) as Record<string,number>|null)??undefined,tone:text(client.tone)||null},period:bounds.period,priorPeriod:bounds.prior,rows:current,priorRows:prior,campaigns,priorCampaigns,sources});
     const persisted=await persistScorecardAlertsWithStatus({agencyId,clientId,clientAccountId:ids[0]??null,period:bounds.period,scorecard});
     const pendingClient=persisted.rows;
     newAlerts+=persisted.inserted;
