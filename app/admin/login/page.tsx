@@ -1,0 +1,6 @@
+"use client";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+function LoginForm(){const [password,setPassword]=useState("");const [error,setError]=useState("");const params=useSearchParams();async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");const r=await fetch("/api/admin/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password})});if(!r.ok){setError("Password not accepted");return;}const next=params.get("next")||"/admin";location.href=next.startsWith("/")&&!next.startsWith("//")?next:"/admin";}return <main style={{maxWidth:400,margin:"10vh auto",padding:24,fontFamily:"system-ui"}}><h1>Admin login</h1><form onSubmit={submit}><label htmlFor="password">Admin password</label><input id="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} style={{display:"block",width:"100%",padding:12,margin:"12px 0"}}/><button type="submit">Continue</button>{error&&<p role="alert">{error}</p>}</form></main>;}
+
+export default function AdminLoginPage(){return <Suspense fallback={<main>Loading…</main>}><LoginForm/></Suspense>; }

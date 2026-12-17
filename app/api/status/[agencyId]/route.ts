@@ -4,7 +4,7 @@ import { createSupabaseClient } from "@/lib/supabase";
 type RouteContext = { params: Promise<{ agencyId: string }> };
 
 export async function GET(request: Request, context: RouteContext): Promise<Response> {
-  const unauthorized = requireAdmin(request);
+  const unauthorized = await requireAdmin(request);
   if (unauthorized) return unauthorized;
   const { agencyId } = await context.params;
   const supabase = createSupabaseClient();

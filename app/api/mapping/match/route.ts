@@ -4,7 +4,7 @@ import { clientsWithRosterAliases, matchAccount, type MappingAccount, type Mappi
 import { createSupabaseClient } from "@/lib/supabase";
 const schema=z.object({agencyId:z.string().uuid()});
 export async function POST(request:Request):Promise<Response>{
- const denied=requireAdmin(request);if(denied)return denied;let raw:unknown;try{raw=await request.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400});}
+ const denied=await requireAdmin(request);if(denied)return denied;let raw:unknown;try{raw=await request.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400});}
  const parsed=schema.safeParse(raw);if(!parsed.success)return Response.json({error:"Invalid request body",details:parsed.error.flatten()},{status:400});const {agencyId}=parsed.data;
  try{const db=createSupabaseClient();const [a,c,r]=await Promise.all([db.from("client_accounts").select("*").eq("agency_id",agencyId).eq("confirmed",false),db.from("clients").select("id,display_name,domain").eq("agency_id",agencyId),db.from("settings").select("value").eq("key",`roster:${agencyId}`).maybeSingle()]);
   if(a.error||c.error||r.error)return Response.json({error:"Could not load mapping data"},{status:500});

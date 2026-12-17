@@ -5,7 +5,7 @@ import { detectClientFromDomain } from "@/lib/detect";
 import { createSupabaseClient } from "@/lib/supabase";
 const createSchema=z.object({agencyId:z.string().uuid(),...clientFields}).strict();
 export async function POST(request:Request):Promise<Response>{
- const denied=requireAdmin(request);if(denied)return denied;let raw:unknown;try{raw=await request.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400});}
+ const denied=await requireAdmin(request);if(denied)return denied;let raw:unknown;try{raw=await request.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400});}
  const parsed=createSchema.safeParse(raw);if(!parsed.success)return Response.json({error:"Invalid request body",details:parsed.error.flatten()},{status:400});
  const input=parsed.data;let detected:Awaited<ReturnType<typeof detectClientFromDomain>>={industry:"unknown",currency:"USD",timezone:"UTC",logoUrl:null,brandColor:"#6366F1",reportTitle:"Performance Review",headlineKpi:"auto"};try{if(input.domain)detected=await detectClientFromDomain(input.domain);}catch{/* retain safe defaults */}
  try{
@@ -19,7 +19,7 @@ export async function POST(request:Request):Promise<Response>{
  }catch{return dbError("Could not create client");}
 }
 export async function GET(request:Request):Promise<Response>{
- const denied=requireAdmin(request);if(denied)return denied;const agencyId=new URL(request.url).searchParams.get("agencyId");
+ const denied=await requireAdmin(request);if(denied)return denied;const agencyId=new URL(request.url).searchParams.get("agencyId");
  if(!agencyId||!z.string().uuid().safeParse(agencyId).success)return Response.json({error:"Valid agencyId is required"},{status:400});
  try{const db=createSupabaseClient();const {data:clients,error}=await db.from("clients").select("*").eq("agency_id",agencyId).order("display_name");if(error)return dbError("Could not load clients");
   const ids=(clients??[]).map((c:{id:string})=>c.id);if(!ids.length)return Response.json([]);

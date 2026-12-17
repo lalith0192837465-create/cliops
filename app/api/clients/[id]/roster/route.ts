@@ -8,7 +8,7 @@ const schema=z.union([z.string().max(100000),z.array(z.string().trim().min(1).ma
 type Context={params:Promise<{id:string}>};
 function parseRoster(value:string|string[]):string[]{const rows=Array.isArray(value)?value:value.split(/[\r\n,\t]+/);return [...new Set(rows.map(s=>s.trim().replace(/^\s*["']|["']\s*$/g,"")).filter(Boolean))];}
 export async function POST(request:Request,context:Context):Promise<Response>{
- const denied=requireAdmin(request);if(denied)return denied;const {id:agencyId}=await context.params;if(!z.string().uuid().safeParse(agencyId).success)return Response.json({error:"Invalid agency id"},{status:400});
+ const denied=await requireAdmin(request);if(denied)return denied;const {id:agencyId}=await context.params;if(!z.string().uuid().safeParse(agencyId).success)return Response.json({error:"Invalid agency id"},{status:400});
  let body:unknown;try{body=await request.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400});}
  const value=typeof body==="object"&&body!==null&&"roster" in body?(body as {roster:unknown}).roster:body;const parsed=schema.safeParse(value);if(!parsed.success)return Response.json({error:"Expected roster text or an array of client names"},{status:400});const names=parseRoster(parsed.data);
  try{const db=createSupabaseClient();const [{data:agency,error:agencyError},{data:existing,error:existingError}]=await Promise.all([db.from("agencies").select("id").eq("id",agencyId).maybeSingle(),db.from("clients").select("id,slug,display_name").eq("agency_id",agencyId)]);

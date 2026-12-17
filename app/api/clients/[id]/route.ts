@@ -6,7 +6,7 @@ const schema=z.object(clientFields).partial().strict();
 const columns:Record<string,string>={displayName:"display_name",domain:"domain",logoUrl:"logo_url",brandColor:"brand_color",country:"country",platforms:"platforms",slackChannel:"slack_channel",ccEmail:"cc_email",status:"status",industry:"industry",currency:"currency",timezone:"timezone",reportTitle:"report_title",headlineKpi:"headline_kpi",kpiTargets:"kpi_targets",contextNotes:"context_notes",tone:"tone",recipientEmail:"recipient_email"};
 type Context={params:Promise<{id:string}>};
 export async function PATCH(request:Request,context:Context):Promise<Response>{
- const denied=requireAdmin(request);if(denied)return denied;const {id}=await context.params;
+ const denied=await requireAdmin(request);if(denied)return denied;const {id}=await context.params;
  if(!z.string().uuid().safeParse(id).success)return Response.json({error:"Invalid client id"},{status:400});
  let raw:unknown;try{raw=await request.json();}catch{return Response.json({error:"Invalid JSON body"},{status:400});}
  const parsed=schema.safeParse(raw);if(!parsed.success||Object.keys(parsed.data??{}).length===0)return Response.json({error:"Invalid request body",details:parsed.success?undefined:parsed.error.flatten()},{status:400});

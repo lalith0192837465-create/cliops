@@ -6,11 +6,25 @@ create table agencies (
   ingest_token text unique not null,
   delivery_method text not null default 'slack',   -- 'slack' | 'email'
   delivery_target text not null,
+  contact_email text,
+  logo_url text,
   brand_color text default '#6366F1',
   status text not null default 'pending',         -- pending|active|paused
   implementation_fee_paid boolean default false,
   implementation_fee_amount integer default 1000,
+  report_day integer not null default 4 check (report_day between 1 and 28),
+  default_tone text not null default 'direct',
+  sender_name text,
+  sender_email text,
   created_at timestamptz default now()
+);
+
+create table admin_sessions (
+  id uuid primary key default gen_random_uuid(),
+  token_hash text not null unique,
+  expires_at timestamptz not null,
+  revoked_at timestamptz,
+  created_at timestamptz not null default now()
 );
 
 -- ============ clients ============
@@ -182,3 +196,6 @@ create index on ingest_log (agency_id, platform);
 alter table public.ingest_log enable row level security;
 create policy "service_role_only" on public.ingest_log for all to service_role using (true) with check (true);
 
+
+alter table public.admin_sessions enable row level security;
+create policy "service_role_only" on public.admin_sessions for all to service_role using (true) with check (true);
