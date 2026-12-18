@@ -31,7 +31,7 @@ export type ScorecardInput = {
   daysElapsed?: number; daysInPeriod?: number; expectedSpend?: number; periodBudget?: number;
 };
 type KpiValue = number | null;
-type SelectedKpi = { key: string; value: KpiValue; unit: string; target?: number; meetsTarget?: boolean };
+type SelectedKpi = { key: string; label: string; value: KpiValue; unit: string; target?: number; meetsTarget?: boolean };
 export interface Scorecard {
   clientId: string; period: string; currency: string; priorPeriod: string; comparisonLabel?: string;
   kpis: { spend:number; impressions:number; clicks:number; platformConversions:number; platformValue:number;
@@ -101,7 +101,7 @@ function getMetric(a:ReturnType<typeof aggregate>,key:string):KpiValue {
     leadToOpportunityRate:null,callVolume:null,newPatients:null,ltvCacRatio:null,netRevenueRetention:null};
   return Object.prototype.hasOwnProperty.call(map,key)?map[key]:null;
 }
-function selected(key:string,a:ReturnType<typeof aggregate>,targets:Record<string,number|undefined>,label?:string):SelectedKpi & {label?:string} {
+function selected(key:string,a:ReturnType<typeof aggregate>,targets:Record<string,number|undefined>,label?:string):SelectedKpi {
   const value=getMetric(a,key), target=targets[key];
   return {key,label:label??title(key),value,unit:key==='roas'?'x':key==='ctr'||key==='newCustomerRate'?'%':key==='spend'||key==='cpc'||key==='cpa'||key==='cpl'||key==='aov'||key==='cac'||key==='costPerBookedAppointment'?'currency':'count',
     ...(typeof target==='number'?{target,meetsTarget:value===null?undefined:(key==='cpl'||key==='cpa'||key==='cac'||key==='costPerBookedAppointment'?value<=target:value>=target)}:{})};
