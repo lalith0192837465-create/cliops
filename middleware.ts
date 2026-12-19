@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 export function middleware(request:NextRequest){
-  // This only gates the admin shell; every data/API route independently validates
-  // the expiring server-side session before returning or changing data.
-  if(request.cookies.has("admin_session"))return NextResponse.next();
+  // The login page must be reachable without a session; otherwise middleware
+  // redirects it to itself forever. Every data/API route validates sessions.
+  if(request.nextUrl.pathname === "/admin/login" || request.cookies.has("admin_session"))return NextResponse.next();
   const login=new URL("/admin/login",request.url);
   login.searchParams.set("next",request.nextUrl.pathname);
   return NextResponse.redirect(login);
